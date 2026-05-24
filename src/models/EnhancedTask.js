@@ -94,9 +94,30 @@ class EnhancedTask {
         this._updateTimestamp();
     }
     
+    // UPDATE FITUR DAY 4: Validasi menggunakan daftar kategori terbaru
     updateCategory(newCategory) {
         this._category = this._validateCategory(newCategory);
         this._updateTimestamp();
+    }
+    
+    // FITUR BARU DAY 4: Menampilkan label cantik nama kategori
+    getCategoryDisplayName() {
+        const categoryNames = {
+            'work': 'Work & Business',
+            'personal': 'Personal',
+            'study': 'Study & Learning',
+            'health': 'Health & Fitness',
+            'finance': 'Finance & Money',
+            'shopping': 'Shopping',
+            'other': 'Other'
+        };
+        
+        return categoryNames[this._category] || this._category;
+    }
+
+    // FITUR BARU DAY 4: Pengecekan kategori internal objek
+    isInCategory(category) {
+        return this._category === category;
     }
     
     updatePriority(newPriority) {
@@ -138,11 +159,9 @@ class EnhancedTask {
         }
     }
 
-    // Tambahkan ini di dalam class EnhancedTask jika belum ada atau ganti jika tidak sesuai
     addTag(tag) {
         if (tag && tag.trim()) {
             const cleanTag = tag.trim().toLowerCase();
-            // Gunakan _tags dengan underscore
             if (!this._tags.includes(cleanTag)) {
                 this._tags.push(cleanTag);
                 this._updateTimestamp();
@@ -153,7 +172,6 @@ class EnhancedTask {
     removeTag(tag) {
         if (tag && tag.trim()) {
             const cleanTag = tag.trim().toLowerCase();
-            // Gunakan _tags dengan underscore
             if (this._tags.includes(cleanTag)) {
                 this._tags = this._tags.filter(t => t !== cleanTag);
                 this._updateTimestamp();
@@ -203,6 +221,13 @@ class EnhancedTask {
         task._notes = data.notes || [];
         return task;
     }
+
+    // ==========================================
+    // STATIC METHODS (Metode Global Kelas)
+    // ==========================================
+    static getAvailableCategories() {
+        return ['work', 'personal', 'study', 'health', 'finance', 'shopping', 'other'];
+    }
     
     // ==========================================
     // PRIVATE HELPERS (Validasi dan Proteksi Internal)
@@ -216,7 +241,8 @@ class EnhancedTask {
     }
     
     _validateCategory(category) {
-        const valid = ['work', 'personal', 'study', 'health', 'finance', 'other'];
+        // UPDATE: Ditambahkan 'shopping' ke dalam list agar sinkron dengan static method Day 4
+        const valid = EnhancedTask.getAvailableCategories();
         if (!valid.includes(category.toLowerCase())) {
             throw new Error(`Kategori tidak valid: ${category}. Pilihan: ${valid.join(', ')}`);
         }

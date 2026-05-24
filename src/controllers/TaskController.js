@@ -1,7 +1,6 @@
 /**
  * Task Controller - Mengatur alur kerja task management
- * 
- * Controller dalam MVC Pattern:
+ * * Controller dalam MVC Pattern:
  * - Menerima input dari user (via View)
  * - Memproses dengan bantuan Model dan Repository
  * - Mengirim response kembali ke View
@@ -386,6 +385,65 @@ class TaskController {
                 data: stats
             };
             
+        } catch (error) {
+            return {
+                success: false,
+                error: error.message
+            };
+        }
+    }
+
+    // ===================================================
+    // === FITUR BARU DAY 4: CATEGORY STATS CONTROLLER ===
+    // ===================================================
+
+    /**
+     * Get task statistics breakdown by category
+     * @returns {Object} - Response dengan data statistik per kategori
+     */
+    getCategoryStats() {
+        try {
+            if (!this.currentUser) {
+                return {
+                    success: false,
+                    error: 'User harus login terlebih dahulu'
+                };
+            }
+
+            const categoryStats = this.taskRepository.getCategoryStats(this.currentUser.id);
+
+            return {
+                success: true,
+                data: categoryStats
+            };
+        } catch (error) {
+            return {
+                success: false,
+                error: error.message
+            };
+        }
+    }
+
+    /**
+     * Get most used categories for current user
+     * @param {number} limit - Jumlah limit kategori yang ingin diambil
+     * @returns {Object} - Response berupa array kategori paling sering digunakan
+     */
+    getMostUsedCategories(limit = 5) {
+        try {
+            if (!this.currentUser) {
+                return {
+                    success: false,
+                    error: 'User harus login terlebih dahulu'
+                };
+            }
+
+            const mostUsed = this.taskRepository.getMostUsedCategories(this.currentUser.id, limit);
+
+            return {
+                success: true,
+                data: mostUsed
+            };
         } catch (error) {
             return {
                 success: false,

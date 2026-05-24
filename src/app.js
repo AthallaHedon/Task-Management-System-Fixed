@@ -1,7 +1,6 @@
 /**
- * Day 2 Main Application - MVC Implementation
- * 
- * Orchestrates semua komponen:
+ * Day 2 Main Application - MVC Implementation (Updated for Day 4 Categories)
+ * * Orchestrates semua komponen:
  * - Storage Manager
  * - Repositories
  * - Controllers
@@ -128,6 +127,23 @@ function setupAuthEventListeners() {
     if (refreshTasks) {
         refreshTasks.addEventListener('click', () => app.taskView.refresh());
     }
+
+    // =========================================================
+    // 🌟 TAMBAHAN DAY 4: Category Filter Buttons Listener
+    // =========================================================
+    const categoryButtonsContainer = document.getElementById('categoryButtonsContainer');
+    if (categoryButtonsContainer) {
+        categoryButtonsContainer.addEventListener('click', (e) => {
+            const btn = e.target.closest('.category-btn');
+            if (btn) {
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                const selectedCategory = btn.dataset.category;
+                handleCategoryFilter(selectedCategory);
+            }
+        });
+    }
 }
 
 /**
@@ -159,6 +175,13 @@ function handleLogin() {
         // Refresh views
         app.taskView.refresh();
         
+        // =========================================================
+        // 🌟 TAMBAHAN DAY 4: Render Statistik Kategori saat Login
+        // =========================================================
+        if (app.taskView && typeof app.taskView.renderCategoryStats === 'function') {
+            app.taskView.renderCategoryStats();
+        }
+        
         showMessage(response.message, 'success');
     } else {
         showMessage(response.error, 'error');
@@ -170,7 +193,6 @@ function handleLogin() {
  */
 function handleLogout() {
     const response = app.userController.logout();
-    
     app.currentUser = null;
     
     // Hide main content
@@ -294,10 +316,8 @@ function loadUserListForAssign() {
     if (response.success) {
         const assigneeSelect = document.getElementById('taskAssignee');
         if (assigneeSelect) {
-            // Clear existing options except "self"
             assigneeSelect.innerHTML = '<option value="self">Diri Sendiri</option>';
             
-            // Add other users
             response.data.forEach(user => {
                 if (user.id !== app.currentUser.id) {
                     const option = document.createElement('option');
@@ -321,8 +341,6 @@ function showOverdueTasks() {
             showMessage('Tidak ada task yang overdue', 'info');
         } else {
             showMessage(`Ditemukan ${response.count} task yang overdue`, 'warning');
-            // Filter view untuk menampilkan overdue tasks
-            // Implementasi ini bisa diperbaiki dengan menambah filter khusus
         }
     } else {
         showMessage(response.error, 'error');
@@ -375,7 +393,6 @@ function createDemoUserIfNeeded() {
     
     if (users.length === 0) {
         try {
-            // Buat demo user
             app.userRepository.create({
                 username: 'demo',
                 email: 'demo@example.com',
@@ -403,6 +420,33 @@ function showMessage(message, type = 'info') {
         app.taskView.showMessage(message, type);
     } else {
         console.log(`${type.toUpperCase()}: ${message}`);
+    }
+}
+
+/**
+ * =========================================================
+ * 🌟 TAMBAHAN DAY 4: CATEGORY FUNCTIONALITY HELPERS
+ * =========================================================
+ */
+function handleCategoryFilter(category) {
+    try {
+        console.log(`Filtering tasks by category: ${category}`);
+        if (app.taskView) {
+            // Meneruskan kategori yang dipilih ke state filter View atau method refresh
+            if (typeof app.taskView.filterByCategory === 'function') {
+                app.taskView.filterByCategory(category);
+            } else {
+                app.taskView.currentCategoryFilter = category;
+                app.taskView.refresh();
+            }
+            
+            if (typeof app.taskView.renderCategoryStats === 'function') {
+                app.taskView.renderCategoryStats();
+            }
+        }
+    } catch (error) {
+        console.error('Error filtering category:', error);
+        showMessage('Gagal memfilter kategori', 'error');
     }
 }
 
