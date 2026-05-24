@@ -478,4 +478,5 @@ if (typeof module !== 'undefined' && module.exports) {
         handleRegister,
         app
     };
-}
+}/ /   S e a r c h   f u n c t i o n a l i t y  
+ 
