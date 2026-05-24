@@ -1337,6 +1337,7 @@ section h2 {
 }
 
 .btn {
-    font-weight: 900;
+    font-weight: 600; /* Kita ambil jalan tengah/opsi default panduan */
+    transition: all 0.3s ease;
     text-transform: uppercase;
 }
