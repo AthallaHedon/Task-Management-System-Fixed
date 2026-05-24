@@ -1330,14 +1330,17 @@ section h2 {
     }
 }
 
-/* UI Colors - Version 2 */
+/* UI Improvements - Combined */
 .task-item {
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
     background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
     border: 1px solid #e1e8ed;
 }
 
 .btn {
-    font-weight: 600; /* Kita ambil jalan tengah/opsi default panduan */
+    border-radius: 8px;
+    font-weight: 600;
     transition: all 0.3s ease;
     text-transform: uppercase;
 }
