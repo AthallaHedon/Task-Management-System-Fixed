@@ -312,4 +312,56 @@ describe('TaskController', () => {
             expect(response.error).toBe('Hanya owner yang bisa menghapus task');
         });
     });
-});
+    
+    // ==========================================
+    // TEMPATKAN BLOK BARU KAMU DI SINI
+    // ==========================================
+    describe('Category Management', () => {
+        test('should create task with valid category', () => {
+            const taskData = TestDataFactory.createValidTaskData({ category: 'work' });
+            
+            const response = taskController.createTask(taskData);
+            
+            TestAssertions.assertControllerResponse(response, true);
+            expect(response.data.category).toBe('work');
+        });
+
+        test('should fail when category is invalid', () => {
+            const taskData = TestDataFactory.createValidTaskData({ category: 'invalid-category' });
+            
+            const response = taskController.createTask(taskData);
+            
+            TestAssertions.assertControllerResponse(response, false);
+            expect(response.error).toContain('Kategori tidak valid'); // Sesuaikan dengan string error di controller-mu
+        });
+
+        test('should filter tasks by category', () => {
+            // Membuat task kategori work
+            const taskWork = TestDataFactory.createValidTaskData({ title: 'Task Kerja', category: 'work' });
+            taskController.createTask(taskWork);
+            
+            // Membuat task kategori study
+            const taskStudy = TestDataFactory.createValidTaskData({ title: 'Task Belajar', category: 'study' });
+            taskController.createTask(taskStudy);
+
+            // Act
+            const workResponse = taskController.getTasks({ category: 'work' });
+
+            // Assert
+            expect(workResponse.data).toHaveLength(1);
+            expect(workResponse.data[0].category).toBe('work');
+        });
+
+        test('should include category in task statistics', () => {
+            const taskWork = TestDataFactory.createValidTaskData({ category: 'work' });
+            taskController.createTask(taskWork);
+
+            const response = taskController.getTaskStats();
+
+            TestAssertions.assertControllerResponse(response, true);
+            expect(response.data).toHaveProperty('byCategory');
+            expect(response.data.byCategory.work).toBe(1);
+        });
+    });
+
+}); // <-- Penutup describe('TaskController') UTAMA di baris paling akhir file
